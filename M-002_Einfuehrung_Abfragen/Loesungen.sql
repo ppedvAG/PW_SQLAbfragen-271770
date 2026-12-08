@@ -1,6 +1,8 @@
 ﻿-- ############################################################
 -- MODUL M-002
 -- SELECT UND SYSTEMFUNKTIONEN | MUSTERLÖSUNGEN
+-- Die Aufgaben sind durch GO in eigenständige Batches aufgeteilt.
+-- Datums- und Sprachfunktionen können je nach Servereinstellung variieren.
 -- ############################################################
 USE Northwind;
 GO

@@ -13,6 +13,8 @@
 --   * Jeden Demoabschnitt einzeln markieren und ausführen.
 --   * Ergebnisse gemeinsam mit den Kommentaren vergleichen.
 --   * Dynamische Beispiele mit GETDATE() ändern sich bei jedem Termin.
+--   * Variablen gelten nur bis zum nächsten GO; deshalb deklariert jeder
+--     Abschnitt seine benötigten Variablen selbst.
 -- ============================================================
 USE Northwind;
 GO

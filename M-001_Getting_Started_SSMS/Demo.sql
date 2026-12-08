@@ -10,6 +10,8 @@
 --   * Datenbankkontext und Serverinformationen prüfen
 --   * Erste Abfrage kontrolliert ausführen
 --   * Ergebnismengen mit TOP und ORDER BY nachvollziehbar begrenzen
+-- GO ist ein Batchtrenner des Clients, keine T-SQL-Anweisung. Zuerst
+-- den Datenbankkontext und danach jeweils den gewünschten Abschnitt ausführen.
 --
 -- Trainerhinweis: Jeden Abschnitt einzeln markieren, zunächst
 -- das erwartete Ergebnis besprechen und erst danach ausführen.

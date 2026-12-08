@@ -1,6 +1,8 @@
 ﻿-- ############################################################
 -- MODUL M-006
 -- DATENTYPEN UND KONVERTIERUNG
+-- CAST und CONVERT erzeugen neue Ergebniswerte; die Ausgangsdaten bleiben
+-- unverändert. TRY_CONVERT liefert bei ungültigen Werten häufig NULL.
 -- ############################################################
 
 USE Northwind;

@@ -10,6 +10,8 @@
 --   * Skalare Unterabfragen von Wertemengen unterscheiden
 --   * IN für Mengenvergleiche einsetzen
 --   * Existenzprüfungen mit EXISTS formulieren
+-- Die Unterabfragen liefern entweder einen Einzelwert oder eine Menge.
+-- Bei EXISTS zählt nur, ob mindestens eine passende Zeile vorhanden ist.
 --
 -- Trainerhinweis: Jeden Abschnitt einzeln markieren, zunächst
 -- das erwartete Ergebnis besprechen und erst danach ausführen.

@@ -70,162 +70,129 @@ ORDER BY Bestellungen DESC;
 GO
 
 
---AGGREGATE
---SUM, MIN, MAX; AVG, COUNT
-
-select sum(freight) as Summe, AVG(freight), count(*), 
- max(freight), min(freight) from orders
-
-
-select count(customerid) from customers
-
-select count(region) from customers	  --nur 31, weil NULL vorkommen
-
-select count(*) from customers	  --alle 91
-
-
---Wieviele Kunden gibt es pro Land
-
-select country, count(*) from customers
-group by   country
-
-
---Wieviele Kunden gibts pro Stadt in USA
-
-
-select city as Stadt, count(*) from customers
-where country = 'USA'
-Group by city 
-
-
-select country, city, count(*)
-from customers
-group by  country, city
-order by country, city
-
---Wie hoch ist der Durchschnitt der Frachtkosten pro Angestellten (Employeeid)
-
-select employeeid , avg(freight) from orders
-group by employeeid
-
-
-
-
-
-
---Was hat der Kunde Umsatz generiert
---Liste aller Kunden und deren Umsatz
-
-
-Companyname, Unitprice, quantity
-
-
-select Companyname, Unitprice, quantity	, o.orderid
-from 
-	customers c inner join orders o on c.CustomerID=o.CustomerID
-				inner join [Order Details] od on od.OrderID=o.OrderID
-
-
-select Companyname, sum( Unitprice * quantity)	
-from 
-	customers c inner join orders o on c.CustomerID=o.CustomerID
-				inner join [Order Details] od on od.OrderID=o.OrderID
-GROUP BY	 Companyname
-
-
-
---Kunde mit höchstem Umsatz
-select top 1 Companyname, sum( Unitprice * quantity)	
-from 
-	customers c inner join orders o on c.CustomerID=o.CustomerID
-				inner join [Order Details] od on od.OrderID=o.OrderID
-GROUP BY	 Companyname
-order by 2 desc
-
-
-select  Companyname		--, Unitprice * quantity
-	, max( Unitprice * quantity)	
-from 
-	customers c inner join orders o on c.CustomerID=o.CustomerID
-				inner join [Order Details] od on od.OrderID=o.OrderID
-			
-GROUP BY	 Companyname
-order by 1
-
-
-
---Wieviel Umsatz machte das Produkt Chai Tea
---Idee 1:
-select 
-	sum(od.Quantity* od.UnitPrice)
-from products p inner join [Order Details]  od on od.ProductID=p.ProductID
-where p.ProductName like '%Chai%'
-
---Idee2: Verwende die Sicht, die bereits die  Joins und  Possummen enthält 
-select sum(possumme) from vverkauf where productname like '%Chai%'
-
-
- --alle Städte , in denen mehr als 1 Kunde ist...
-select city, count(*) as Anzahl from customers
-where anzahl > 1 ... geht nicht 
-group by city
-
- select city, count(*) as Anzahl into #t1 from customers
-group by city
-
-select * from #t1 where anzahl > 1
-
---theoretisch auch mit Sicht oder Unterabfrage
-
-
---Es gibt dazu aber das HAVING 
-
-select ...AGG 
-from Tabelle
-where ..
-group by sp having agg > Wert
-Order by 
-
-
-
---Idee1
-
-select city, count(*) as Anzahl from customers
-
-group by city having count(*) > 1
-
-
-  select city, count(*) as Anzahl from customers
-
-group by city having city = 'London'   --dumme Idee.. das muss in das where
-
-------------------------------------------------------------------
---Group by mit WITH CUBE und ROLLUP
-------------------------------------------------------------------
-
-
- Select country, city, count(*) from customers
- group by country, city	 with cube
-
-
-
- Select country, city, count(*) from customers
- group by country, city	  with rollup
-
-
-
- --Prozeduren  --best practices
- --Variablen
- --Funktion
-
---CASE WHEN
---WHILE
---IF
-
-
-
-
-
-
-
+-- ------------------------------------------------------------
+-- Weitere Beispiele: Zählen, Gruppieren und Umsatz
+-- ------------------------------------------------------------
+-- COUNT(*) zählt Zeilen; COUNT(Spalte) ignoriert NULL-Werte.
+SELECT
+    SUM(freight) AS Summe,
+    AVG(freight),
+    COUNT(*),
+    MAX(freight),
+    MIN(freight)
+FROM orders;
+
+SELECT COUNT(customerid) FROM customers;
+SELECT COUNT(region) FROM customers;
+SELECT COUNT(*) FROM customers;
+
+-- Eine Gruppe pro Land beziehungsweise pro Stadt in den USA.
+SELECT country, COUNT(*)
+FROM customers
+GROUP BY country;
+
+SELECT city AS Stadt, COUNT(*)
+FROM customers
+WHERE country = 'USA'
+GROUP BY city;
+
+-- Mehrere Gruppierungsspalten bilden eine Gruppe pro Wertekombination.
+SELECT country, city, COUNT(*)
+FROM customers
+GROUP BY country, city
+ORDER BY country, city;
+
+SELECT employeeid, AVG(freight)
+FROM orders
+GROUP BY employeeid;
+
+-- Die Join-Kette liefert eine Zeile pro Bestellposition. Die berechneten
+-- Beträge berücksichtigen weder Rabatte noch Fracht; nach CompanyName
+-- gruppierte gleichnamige Kunden würden zusammengefasst.
+SELECT Companyname, Unitprice, quantity, o.orderid
+FROM customers c
+INNER JOIN orders o
+    ON c.CustomerID = o.CustomerID
+INNER JOIN [Order Details] od
+    ON od.OrderID = o.OrderID;
+
+SELECT Companyname, SUM(Unitprice * quantity)
+FROM customers c
+INNER JOIN orders o
+    ON c.CustomerID = o.CustomerID
+INNER JOIN [Order Details] od
+    ON od.OrderID = o.OrderID
+GROUP BY Companyname;
+
+-- TOP 1 liefert bei Gleichstand nur eine der betreffenden Gruppen.
+SELECT TOP 1 Companyname, SUM(Unitprice * quantity)
+FROM customers c
+INNER JOIN orders o
+    ON c.CustomerID = o.CustomerID
+INNER JOIN [Order Details] od
+    ON od.OrderID = o.OrderID
+GROUP BY Companyname
+ORDER BY 2 DESC;
+
+-- MAX zeigt den größten einzelnen Positionsbetrag statt der Gesamtsumme.
+SELECT Companyname, MAX(Unitprice * quantity)
+FROM customers c
+INNER JOIN orders o
+    ON c.CustomerID = o.CustomerID
+INNER JOIN [Order Details] od
+    ON od.OrderID = o.OrderID
+GROUP BY Companyname
+ORDER BY 1;
+
+-- LIKE findet alle Produktnamen, die Chai enthalten; die Berechnung
+-- summiert Positionsbeträge ohne Berücksichtigung des Rabatts.
+SELECT SUM(od.Quantity * od.UnitPrice)
+FROM products p
+INNER JOIN [Order Details] od
+    ON od.ProductID = p.ProductID
+WHERE p.ProductName LIKE '%Chai%';
+
+-- Alternative nur, wenn die benutzerdefinierte View vverkauf existiert
+-- und eine vergleichbare Positionssumme enthält.
+SELECT SUM(possumme)
+FROM vverkauf
+WHERE productname LIKE '%Chai%';
+
+-- Falsch: WHERE wird vor der Gruppierung ausgewertet und kennt den
+-- SELECT-Alias Anzahl nicht. Die Aggregatbedingung gehört in HAVING.
+-- SELECT city, COUNT(*) AS Anzahl FROM customers
+-- WHERE Anzahl > 1 GROUP BY city;
+
+-- Eine Zwischentabelle ist eine Alternative; sie bleibt in dieser Sitzung
+-- bestehen und muss vor einer Wiederholung gegebenenfalls entfernt werden.
+SELECT city, COUNT(*) AS Anzahl
+INTO #t1
+FROM customers
+GROUP BY city;
+
+SELECT *
+FROM #t1
+WHERE anzahl > 1;
+
+SELECT city, COUNT(*) AS Anzahl
+FROM customers
+GROUP BY city
+HAVING COUNT(*) > 1;
+
+-- Ein Filter auf den Gruppierungsschlüssel kann bereits in WHERE stehen.
+SELECT city, COUNT(*) AS Anzahl
+FROM customers
+GROUP BY city
+HAVING city = 'London';
+
+-- CUBE liefert alle Kombinationen von Zwischensummen; ROLLUP erzeugt
+-- hier die Hierarchie Stadt, Land und Gesamtsumme. NULL in diesen
+-- Ergebniszeilen kann eine Gesamtsumme oder einen echten NULL-Wert bedeuten.
+SELECT country, city, COUNT(*)
+FROM customers
+GROUP BY country, city WITH CUBE;
+
+SELECT country, city, COUNT(*)
+FROM customers
+GROUP BY country, city WITH ROLLUP;
 

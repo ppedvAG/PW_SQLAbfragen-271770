@@ -1,6 +1,8 @@
 ﻿-- ############################################################
 -- MODUL M-005
 -- LIKE UND WILDCARDS
+-- Die Muster werden mit der Collation der jeweiligen Spalte verglichen.
+-- % steht für beliebig viele Zeichen, einschließlich einer leeren Folge.
 -- ############################################################
 
 USE Northwind;

@@ -9,6 +9,8 @@ GO
 -- * Bearbeite die Aufgaben zunächst einzeln.
 -- * Vergib für berechnete Spalten verständliche Aliase.
 -- * Verwende für feste Datumswerte DATEFROMPARTS oder CONVERT mit Stil 104.
+-- * Variablen gelten nur innerhalb ihres Batches; GO beendet diesen.
+-- * Vergleiche deine Ergebnisse erst nach eigener Bearbeitung mit Loesungen.sql.
 
 -- ------------------------------------------------------------
 -- Teil A: SELECT und Berechnungen

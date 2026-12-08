@@ -62,134 +62,88 @@ FROM dbo.Customers
 WHERE CompanyName LIKE '[A-C]%';
 GO
 
---  Wir brauchen alle Kunden
--- aus einem Land das mit U beginnt oder 
--- mit i beginnt oder mit G beginnt
+-- ------------------------------------------------------------
+-- Weitere Beispiele: Muster, Sonderzeichen und Zeichenklassen
+-- ------------------------------------------------------------
+-- IN vergleicht auf Gleichheit; die Prozentzeichen sind hier wörtlich.
+SELECT *
+FROM customers
+WHERE country IN ('U%', 'I%', 'G%');
 
- 
-select * from customers
-where
-	country in  ('U%','I%','G%')
-	--nix, weil das = keine Wildcards kennt
+-- LIKE interpretiert die Prozentzeichen als Platzhalter.
+SELECT *
+FROM customers
+WHERE country LIKE 'U%'
+    OR COUNTRY LIKE 'I%'
+    OR Country LIKE 'G%';
 
- --muss man so schreiben
+-- Ein einzelnes Prozentzeichen findet alle nicht-NULL-Namen; es sucht
+-- nicht nach einem tatsächlich im Firmennamen vorhandenen Prozentzeichen.
+SELECT *
+FROM customers
+WHERE companyname LIKE '%';
 
-select * from customers
-where
-	country like 'U%'		OR
-	COUNTRY like 'I%'	OR 
-	Country like 'G%'
+-- [%] steht für ein literales Prozentzeichen, die äußeren % für Text.
+SELECT *
+FROM customers
+WHERE companyname LIKE '%[%]%';
 
+-- Ein einfaches Hochkomma in einer Zeichenfolge wird verdoppelt.
+SELECT *
+FROM customers
+WHERE companyname LIKE '%''%';
 
---welche Companyname gibts, 
---in denen ein % enthalten ist
+-- Die Zeichenklasse [uig] fasst die drei Alternativen zusammen.
+-- Die Wirkung auf Groß-/Kleinschreibung hängt von der Collation ab.
+SELECT *
+FROM customers
+WHERE country LIKE 'U%'
+    OR COUNTRY LIKE 'I%'
+    OR Country LIKE 'G%';
 
+SELECT *
+FROM customers
+WHERE country LIKE '[uig]%'
+ORDER BY 1;
 
-select * from customers
-where companyname like '%'
+-- Zwei Unterstriche stehen für genau zwei Zeichen nach dem A.
+SELECT *
+FROM customers
+WHERE companyname LIKE '%A__';
 
---Produkt-Preis
---Order Details
--- []
+-- Die folgenden PIN- und Namensbeispiele setzen eigene Tabellen voraus;
+-- sie gehören nicht zur Northwind-Standarddatenbank.
+-- Ein numerischer Vergleich kann eine führende Null wie in 0001 nicht
+-- erhalten. Die Musterprüfung setzt eine als Text gespeicherte PIN voraus.
+SELECT *
+FROM kunde
+WHERE PIN >= 1000 AND PIN <= 9999;
 
- --suche nach Prozent
-select * from customers
-where companyname like '%[%]%'
+-- NOT LIKE findet Werte, die nicht aus genau vier Ziffern bestehen;
+-- NULL muss bei Bedarf zusätzlich mit IS NULL geprüft werden.
+SELECT *
+FROM kunde
+WHERE PIN NOT LIKE '[0-9][0-9][0-9][0-9]';
 
+SELECT *
+FROM kunden
+WHERE famname LIKE 'Meyr';
 
+-- SOUNDEX erzeugt einen phonetischen Code, keine eindeutige Identität.
+SELECT SOUNDEX('Meier'), SOUNDEX('Maier'), SOUNDEX('Mayr');
 
---Firma:  La maison d'Asie
+-- Das ursprüngliche Muster sucht nach einem Anfang aus den Bereichen
+-- a-d oder s-u, y/z im weiteren Namen, n an drittletzter Stelle und
+-- einem Endzeichen aus klmo. In einer Zeichenklasse ist | selbst ein
+-- erlaubtes Zeichen und kein ODER-Operator; das Muster bleibt zum
+-- Vergleich unverändert.
+SELECT *
+FROM customers
+WHERE companyname LIKE '[a-d|s-u]%[yz]%n_[klmo]';
 
-
---Suche alle Firmen, die im Namen ein ' haben
-
- -- #Escape
- select * from customers
-where companyname like '%''%'
-
-
- --Eckige Klammern stehen für 1 Zeichen, können aber Bereiche abdecken
- --[0-5] steht für 0,1,2,3,4,5
- --[a-e] steht für a,b,c,d,e
-
- --das geht auch kürzer
-
- select * from customers
-where
-	country like 'U%'		OR
-	COUNTRY like 'I%'	OR 
-	Country like 'G%'
-
-   select * from customers
-where
-	country like '[uig]%'
-order by 1
-
---[a-c|r-z]	 --die Pipe steht für oder
-
---Was, wenn eine bestimmte Position unbekannt ist
-
--- 0153-234?6?8
---der _ steht für genau ein unbekanntes Zeichen
-
-
---Suche alle Kunden, derern Firmename 
---deren drittletzter Buchstabe ein A ist
-
-
-select * from customers
-where
-	companyname like '%A__'
-
----1234 --> ws30
-
-
--Tabelle mit Spalte PIN
-
---Kunde  (Spalte PIN)
-
-select * from kunde 
-	where PIN >= 1000 and PIN <= 9999
-
-	--geht nicht wg zB 0001
-
-
---immer 4 Stellen
-
---[0-9][0-9][0-9][0-9]
-
-
-select * from kunde 
-	where PIN not like 	 '[0-9][0-9][0-9][0-9]'
-
-
-
- --Suche nach 
-
- select * from kunden where 
- famname like 'Meyr'
-
-
- select soundex('Meier'), soundex('Maier') , soundex('Mayr')
-
-
-
-  --Suche nach Kunden, die
-  -- im Firmanname
-
-  --sie sollen mit Abcd beginnen  oder mit s bis u
-  --mit klmo enden
-  --dawzischen soll ein y oder z sein
-  --und der 3. letzter Buchstabe muss ein n sein
-
-
-  select * from customers
-  where 
-		companyname like '[a-d|s-u]%[yz]%n_[klmo]'
-
-
-    select * from customers
-  where 
-		companyname like '[a-d|s-u]%'
-		and
-		companyname like '%[yz]%n_[klmo]'
+-- Zwei LIKE-Bedingungen können andere Treffer ergeben, weil ihre
+-- Teilmuster unabhängig voneinander erfüllt werden dürfen.
+SELECT *
+FROM customers
+WHERE companyname LIKE '[a-d|s-u]%'
+    AND companyname LIKE '%[yz]%n_[klmo]';

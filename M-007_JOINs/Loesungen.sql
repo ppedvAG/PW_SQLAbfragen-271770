@@ -1,6 +1,8 @@
 ﻿-- ############################################################
 -- MODUL M-007
 -- JOINs
+-- Die ON-Bedingung definiert, welche Zeilen zusammenpassen. Ein JOIN kann
+-- mehrere Ergebniszeilen pro Ausgangszeile erzeugen.
 -- ############################################################
 
 USE Northwind;

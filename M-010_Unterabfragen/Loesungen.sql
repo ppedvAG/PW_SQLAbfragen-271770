@@ -1,6 +1,8 @@
 ﻿-- ############################################################
 -- MODUL M-010
 -- UNTERABFRAGEN
+-- Skalare Unterabfragen liefern höchstens einen Wert; EXISTS prüft nur
+-- das Vorhandensein einer Zeile und benötigt keine fachliche Ausgabespalte.
 -- ############################################################
 
 USE Northwind;

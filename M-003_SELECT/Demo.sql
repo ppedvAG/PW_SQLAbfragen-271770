@@ -10,6 +10,8 @@
 --   * Ausgabespalten gezielt auswählen und benennen
 --   * Dubletten mit DISTINCT entfernen
 --   * TOP immer mit einer fachlich passenden Sortierung kombinieren
+-- Der spätere SELECT-INTO-Abschnitt erstellt eine dauerhafte Tabelle;
+-- vor Ausführung den Tabellennamen und die Berechtigungen prüfen.
 --
 -- Trainerhinweis: Jeden Abschnitt einzeln markieren, zunächst
 -- das erwartete Ergebnis besprechen und erst danach ausführen.
@@ -66,138 +68,84 @@ ORDER BY
 GO
 
 
-/*
-Ergebnisse von Abfragen können noch weiter beeinflusst werden.
-Mit TOP und DISTINCT filtern zb Doppelte Datensätze aus dem Ergebnis heraus (DISTINCT)
-oder geben nur die ersten (TOP) Treffer aus.
+-- ------------------------------------------------------------
+-- Weitere Beispiele: TOP und Mengenoperatoren
+-- ------------------------------------------------------------
+-- DISTINCT entfernt nur vollständig gleiche Ergebniskombinationen.
+-- Eine eindeutige CustomerID verhindert hier bereits doppelte Zeilen.
+SELECT DISTINCT city, customerid
+FROM customers;
 
-Der TOP kann noch weiter bestimmt werden durch die Anzahl n (TOP N) 
-oder durch eine Prozentangabe (TOP N PERCENT).
-Allerdings wäre das ERgebnis des TOP Befehls nicht vorhersehbar ohne ein ORDER BY, da die Reihenfolge
-der Datensätze nicht garantiert ist.
+-- TOP benötigt ORDER BY, damit die Auswahl fachlich nachvollziehbar ist.
+-- Die tatsächlichen Frachtwerte hängen vom Datenbestand ab.
+SELECT TOP 1 freight
+FROM orders
+ORDER BY freight ASC;
 
-Manchmal kann es vorkommen, dass der letzte Wert, nachdem sortiert wurde einen weiteren übereinstimmende Wert danach besitzt. Um diesen "Überhang" darzustellen kann man die Klause WITH TIES verwenden (Biuldlich eine Krawatte). Dann werden alle Datensätze ausgegeben, die den gleichen Wert wie der letzte Datensatz haben.
+SELECT TOP 1 freight
+FROM orders
+ORDER BY freight DESC;
 
+SELECT TOP 13 *
+FROM orders
+ORDER BY freight;
 
-*/
+-- PERCENT begrenzt die Ausgabe auf einen Anteil statt einer festen Anzahl.
+SELECT TOP 10 PERCENT *
+FROM orders
+ORDER BY freight;
 
+-- WITH TIES ergänzt alle Zeilen, die beim letzten Sortierwert gleichauf
+-- liegen. Dadurch können mehr als 13 Bestellungen ausgegeben werden.
+SELECT TOP 13 WITH TIES customerid, freight
+FROM orders
+ORDER BY freight;
 
---Distinct filter doppelte DAtensätze der Ergebnis
---TIPP:
--- erzwinge nie einen Distinct, wenn es keine doppelten Zeilen geben kann. 
--- zB. ID Werte
+-- UNION ALL behält Duplikate; UNION entfernt doppelte Ergebniszeilen.
+-- Anzahl, Reihenfolge und Datentypen der Spalten müssen kompatibel sein.
+SELECT city FROM customers
+UNION ALL
+SELECT city FROM employees;
 
-
-select distinct city, customerid from customers
-
-
---DEMO
---Höchster und kleinster Frachtkostenwert
-
-
-select top 1
-	freight 
-from orders 
-order by freight asc   --0.02
-
-
-
-select top 1
-	freight 
-from orders 
-order by freight desc  --1007,64
-
-
-select top 13 * from orders order by freight
-
-select top 10 percent * from orders order by freight
-
-
-
---Firma = Wilde 13
---13 jähriges Jubläum
---13 Kreuzfahrten
---top 13 Kunden
-
----die top 13 Kunden gemessen an Frachkosten   aufsteigend
---Kunden und Frachtkosten
-
-select top 13 with ties customerid, freight  from orders order by freight
-
-
-select city from customers
-UNION ALL  --filter keine doppelten Zeilen
-select city from employees
-
-
-select 100
+SELECT 100
 UNION
-select 200
-UNION 
-select 300
-UNION	   --filter doppelte Ergebniszeilen
-select 100
+SELECT 200
+UNION
+SELECT 300
+UNION
+SELECT 100;
 
-
-
-select customerid, companyname, city, country
+-- SELECT INTO erstellt eine dauerhafte Tabelle in der aktuellen Datenbank.
+-- Die Beispiele darunter benötigen sie; bei erneuter Ausführung muss der
+-- vorhandene Tabellenname zuvor geprüft werden. 'Ausstria' ist der
+-- ursprüngliche Suchwert und entspricht nicht dem Ländernamen 'Austria'.
+SELECT customerid, companyname, city, country
 INTO CustomersEU
-from customers
-where
-	country in ('Italy', 'Ausstria', 'Germany', 'France')	  --25
+FROM customers
+WHERE country IN ('Italy', 'Ausstria', 'Germany', 'France');
 
-
-
- --UNION : alle Tabelle müssen selbe Spaltenzahl ausgeben
- --und Datentypen müssen kopatibel sein
-select customerid, companyname, city, country from customers
+SELECT customerid, companyname, city, country FROM customers
 UNION
-select customerid, companyname, city, country from customersEU
+SELECT customerid, companyname, city, country FROM customersEU;
 
-select customerid, companyname,  country from customers
-UNION  ALL
-select customerid, companyname, country from customersEU
+SELECT customerid, companyname, country FROM customers
+UNION ALL
+SELECT customerid, companyname, country FROM customersEU;
 
-
---gibt es zwischen diesen beiden Tabelle identisch Datensätze
-
-select customerid, companyname, city, country from customers
+-- INTERSECT liefert gemeinsame, EXCEPT nur links vorhandene Kombinationen.
+-- Beide Operatoren entfernen doppelte Ergebniszeilen.
+SELECT customerid, companyname, city, country FROM customers
 INTERSECT
-select customerid, companyname, city, country from customersEU
+SELECT customerid, companyname, city, country FROM customersEU;
 
-
-select  city from customers
+SELECT city FROM customers
 INTERSECT
-select  city from customersEU
+SELECT city FROM customersEU;
 
+SELECT customerid, companyname, city, country FROM customersEU
+EXCEPT
+SELECT customerid, companyname, city, country FROM customers;
 
-
---welche Datensätze komme in CustomerEU vor, aber nicht in Customers
-
-select  customerid, companyname, city, country from customersEU
-except
-select  customerid, companyname, city, country from 	  Customers
-
-
-
-select  customerid, companyname, city, country from Customers
-except
-select  customerid, companyname, city, country from 	  customersEU
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+SELECT customerid, companyname, city, country FROM customers
+EXCEPT
+SELECT customerid, companyname, city, country FROM customersEU;

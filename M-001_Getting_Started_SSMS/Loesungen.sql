@@ -1,6 +1,8 @@
 ﻿-- ############################################################
 -- MODUL M-001
 -- SQL SERVER UND SQL SERVER MANAGEMENT STUDIO
+-- Die Beispiele lesen Daten und Serverinformationen, ändern aber keine
+-- Tabelleninhalte. GO trennt die einzelnen Batches in SSMS.
 -- ############################################################
 
 USE Northwind;
