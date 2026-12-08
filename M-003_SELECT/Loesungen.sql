@@ -1,6 +1,8 @@
 ﻿-- ############################################################
 -- MODUL M-003
 -- SELECT, DISTINCT, TOP UND ALIASE
+-- Die Abfragen verändern keine gespeicherten Werte. Ohne ORDER BY ist
+-- die Reihenfolge der Ergebniszeilen nicht garantiert.
 -- ############################################################
 
 USE Northwind;

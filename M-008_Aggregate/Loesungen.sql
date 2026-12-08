@@ -1,6 +1,8 @@
 ﻿-- ############################################################
 -- MODUL M-008
 -- AGGREGATFUNKTIONEN, GROUP BY UND HAVING
+-- WHERE filtert vor dem Gruppieren, HAVING danach. COUNT(*) zählt Zeilen;
+-- die übrigen hier verwendeten Aggregate ignorieren NULL-Eingaben.
 -- ############################################################
 
 USE Northwind;

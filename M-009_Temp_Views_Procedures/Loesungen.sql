@@ -1,6 +1,9 @@
 ﻿-- ############################################################
 -- MODUL M-009
 -- TEMPORÄRE TABELLEN, VIEWS UND PROZEDUREN
+-- Achtung: CREATE OR ALTER verändert gleichnamige bestehende Objekte;
+-- die Beispiele entfernen diese anschließend mit DROP. Nur in einer
+-- geeigneten Schulungsdatenbank und mit passenden Berechtigungen ausführen.
 -- ############################################################
 
 USE Northwind;

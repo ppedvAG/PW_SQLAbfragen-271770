@@ -10,6 +10,8 @@
 --   * Explizite Konvertierungen mit CAST und CONVERT durchführen
 --   * Fehlerhafte Eingaben mit TRY_CONVERT abfangen
 --   * Zeichen- und Datumsdarstellungen bewusst wählen
+-- Die Umwandlungen betreffen nur die Ergebniswerte und ändern keine
+-- gespeicherten Produktpreise. Prüfe NULL-Ergebnisse von TRY_CONVERT separat.
 --
 -- Trainerhinweis: Jeden Abschnitt einzeln markieren, zunächst
 -- das erwartete Ergebnis besprechen und erst danach ausführen.

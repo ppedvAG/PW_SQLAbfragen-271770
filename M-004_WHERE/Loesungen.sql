@@ -1,6 +1,8 @@
 ﻿-- ############################################################
 -- MODUL M-004
 -- WHERE UND FILTERBEDINGUNGEN
+-- WHERE prüft jede Quellzeile vor der Ausgabe. Bedingungen mit NULL
+-- ergeben nicht wahr und werden deshalb nicht als Treffer ausgegeben.
 -- ############################################################
 
 USE Northwind;

@@ -10,6 +10,8 @@
 --   * Temporäre Tabellen für Zwischenergebnisse verwenden
 --   * Views als wiederverwendbare Abfragen erstellen
 --   * Gespeicherte Prozeduren mit Parametern aufrufen
+-- Achtung: CREATE OR ALTER überschreibt gleichnamige Objekte; DROP entfernt
+-- sie anschließend. Nur in einer geeigneten Schulungsdatenbank ausführen.
 --
 -- Trainerhinweis: Jeden Abschnitt einzeln markieren, zunächst
 -- das erwartete Ergebnis besprechen und erst danach ausführen.
