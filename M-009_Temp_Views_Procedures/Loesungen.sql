@@ -44,6 +44,7 @@ GO
 -- Andernfalls wird die Definition aktualisiert.
 --
 -- CREATE VIEW muss in einem eigenen Batch stehen.
+-- Achtung: Eine vorhandene View gleichen Namens wird geändert und danach gelöscht.
 
 CREATE OR ALTER VIEW dbo.vw_Uebung_Produkte
 AS
@@ -73,6 +74,7 @@ GO
 --
 -- SET NOCOUNT ON unterdrückt die Meldung
 -- über die Anzahl betroffener Zeilen.
+-- Achtung: Eine vorhandene Prozedur gleichen Namens wird geändert und danach gelöscht.
 
 CREATE OR ALTER PROCEDURE dbo.usp_Uebung_Kunden
     @Land nvarchar(30)
@@ -122,6 +124,7 @@ GO
 -- ------------------------------------------------------------
 -- Die View stellt OrderID und CustomerID bereit.
 -- Die zugrunde liegende Tabelle bleibt unverändert.
+-- Achtung: Eine vorhandene View gleichen Namens wird geändert und danach gelöscht.
 
 CREATE OR ALTER VIEW dbo.vw_Uebung_Bestellungen
 AS
