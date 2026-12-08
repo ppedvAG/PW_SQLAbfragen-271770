@@ -85,6 +85,8 @@ GO
 -- ------------------------------------------------------------
 -- Demo 3: Datumswerte mit DATEADD und DATEDIFF berechnen
 -- ------------------------------------------------------------
+-- DATEADD verschiebt einen Zeitpunkt um das angegebene Intervall.
+-- DATEDIFF zählt Intervallgrenzen; die Reihenfolge bestimmt das Vorzeichen.
 DECLARE @Startdatum date = DATEFROMPARTS(2026, 12, 12);
 
 SELECT
@@ -113,6 +115,8 @@ GO
 -- ------------------------------------------------------------
 -- Demo 4: Text bereinigen sowie Länge und Speicherbedarf prüfen
 -- ------------------------------------------------------------
+-- Die Bereinigung entfernt Leerzeichen an den jeweiligen Texträndern.
+-- LEN und DATALENGTH unterscheiden sich bei nachgestellten Leerzeichen.
 SELECT
     LTRIM('   ot to') AS LinksBereinigt,
     RTRIM('otto   ') AS RechtsBereinigt,
@@ -129,6 +133,8 @@ GO
 -- ------------------------------------------------------------
 -- Demo 5: LEFT, RIGHT, SUBSTRING, STUFF und REVERSE
 -- ------------------------------------------------------------
+-- Die Funktionen lesen, ersetzen oder spiegeln Teile der Zeichenfolge.
+-- Die Positionen für SUBSTRING und STUFF beginnen bei 1.
 DECLARE @Text varchar(20) = 'abcdefgh';
 
 SELECT
@@ -149,7 +155,7 @@ DECLARE @Telefon1 varchar(30) = '08677-9889454';
 DECLARE @Telefon2 varchar(30) = '0175435';
 DECLARE @SichtbareEndzeichen int = 3;
 
--- Variante A: Alle Zeichen bis auf die letzten drei behalten.
+-- Variante A: Alle Zeichen bis auf die letzten drei behalten und 'xxx' anhängen.
 SELECT
     @Telefon1 AS Original,
     LEFT(@Telefon1, LEN(@Telefon1) - @SichtbareEndzeichen) + 'xxx' AS Maskiert
@@ -161,7 +167,8 @@ GO
 
 -- Variante B: Mit STUFF direkt die letzten drei Zeichen ersetzen.
 DECLARE @Telefon varchar(30) = '08677-9889454';
-SELECT STUFF(@Telefon, LEN(@Telefon) - 2, 3, 'xxx') AS MaskiertMitStuff;
+SELECT
+    STUFF(@Telefon, LEN(@Telefon) - 2, 3, 'xxx') AS MaskiertMitStuff;
 GO
 
 -- Für Unicode-Texte LEN statt DATALENGTH zur Positionsberechnung nutzen,
