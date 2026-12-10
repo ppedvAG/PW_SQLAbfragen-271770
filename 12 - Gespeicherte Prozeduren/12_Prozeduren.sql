@@ -13,51 +13,175 @@
 -- Ziel: Northwind als Datenbankkontext wählen.
 -- Wirkung: USE richtet die folgenden Abfragen auf die Übungsdatenbank.
 -- Achtung: Northwind muss auf dem verbundenen Server vorhanden und zugänglich sein.
+
+
+---Prozeduren!!
+
+--der Plan wird kompiliert auf Dauer hinterlegt
+
+--kann komplett BI Logik enthalten
+
+--schneller
+
+--a ad hoc
+--b Sicht
+--c proz
+--d f()
+
+---------------------> schneller
+--d     b|a       c
+
+set statistics io, time on
+select country, city from NwindBig.dbo.Customers where country like 'A%'
+
+SQL Server-Analyse- und Kompilierzeit: 
+, CPU-Zeit = 0 ms, verstrichene Zeit = 7 ms.
+SQL Server-Analyse- und Kompilierzeit: 
+, CPU-Zeit = 4537 ms, verstrichene Zeit = 3653 ms.
+
+, CPU-Zeit = 63 ms, verstrichene Zeit = 120 ms.
+
+
+create or alter proc gpdemo @par1 int, @par2 int
+as
+select @par1+@par2
+
+exec gpdemo 10,5
+
+exec gpdemo  @par1= 20,@par2 = 1
+exec gpdemo  @par2= 20,@par1 = 1
+
+create or alter proc gpdemo2 
+as
+BEGIN
+select 100
+END
+GO 
+
+exec gpdemo2
+
+--Erstelle eine Prozedur, welche den den Kunden ausgibt, der die Bestellung mit Nr 10248 flexibel 
+--gemacht hat
+--und erhöhe die Frachtkosten auf den Wert 100
+--
+
+exec procname 10248
+
+
 USE Northwind;
 
 -- GO beendet den Batch in SSMS.
 GO
 
--- Ziel: Eine Bestellung vor den Prozedurbeispielen prüfen.
--- Wirkung: OrderID filtert auf einen Bestellkopf.
--- Achtung: Das Ergebnis enthält noch keine Positionsdaten.
-SELECT *
-FROM Orders
-WHERE OrderID = 10248;
+--Lösche alles von einem best Kunden ...suche über  Customerid
 
--- Ziel: Die Verkaufssicht aus Kapitel 09 als Quelle ansehen.
--- Wirkung: SELECT liest die Sicht mit ihren verbundenen Verkaufsdaten.
--- Achtung: Die Sicht muss vor diesem Kapitel angelegt werden.
-SELECT *
-FROM vVerkauf;
-
--- Ziel: Kundeninformationen zur Beispielbestellung ergänzen.
--- Wirkung: CustomerID verknüpft Auftrag und Kunde.
--- Achtung: Bei fehlender Zuordnung liefert INNER JOIN keine Zeile.
-SELECT *
-FROM Customers AS c
-     INNER JOIN Orders AS o
-         ON c.CustomerID = o.CustomerID
-WHERE o.OrderID = 10248;
-
--- Ziel: Das ursprüngliche Beispiel oder die Syntaxskizze nachvollziehen.
--- Wirkung: Die Anweisung kann den Plan-Cache der Instanz leeren und erneute Kompilierungen verursachen.
--- Achtung: Der Abschnitt dient als kommentierte Referenz.
--- dbcc freeproccache
-
--- Ziel: Diagnosemeldungen für die Sitzung ausschalten.
--- Wirkung: SET STATISTICS deaktiviert IO- und Zeitmeldungen.
--- Achtung: Die Einstellung betrifft die aktuelle Verbindung.
-SET STATISTICS IO, TIME OFF;
-
--- Ziel: Die Sicht mit deaktivierter Statistik erneut ausführen.
--- Wirkung: Die Zeilen erscheinen ohne ergänzende IO- und Zeitstatistiken.
--- Achtung: Für Laufzeitvergleiche können Cache und Serverlast Ergebnisse beeinflussen.
-SELECT *
-FROM vVerkauf;
-
--- GO beendet den Batch in SSMS.
+begin tran
+exec gp_delKunde 'ALFKI' 
+rollback
 GO
+
+--mach die nie benutzerfreundlich
+CREATE OR ALTER proc gp_DelKunde @Kdid varchar(5), @flag1 int = 1
+AS
+--Bestelldetails
+select orderid from [Order Details] 
+where orderid in (
+                 select orderid from orders where customerid = @kdid)
+delete from [Order Details]
+where orderid in (
+                 select orderid from orders where customerid = @kdid)
+delete from [Order Details]
+
+
+select * from orders where customerid = @kdid
+delete from orders where customerid = @kdid
+
+
+select * from customers where customerid = @kdid
+delete from customers where customerid = @kdid
+
+if @flag1 = 0
+BEGIN
+select * from customers where customerid = @kdid
+select * from orders where customerid = @kdid
+select orderid from [Order Details] 
+where orderid in (
+                 select orderid from orders where customerid = @kdid)
+
+END
+begin tran
+exec gp_DelKunde 'ALFKI'
+rollback
+
+
+exec gpdemo4 12,45 --> 50
+
+select * from tabelle where sp = 50
+
+
+create or alter proc gpdemo4 @Land varchar(50), @Anzahl int output
+as
+select @anzahl= count(*) from customers where country = @land
+
+
+exec gpdemo4 'UK',2
+
+declare @myvar int
+
+exec gpdemo4 'UK' , @Anzahl =  @myvar output
+select @myvar
+
+
+declare @myvar int
+exec gpdemo4 'UK' ,   @anzahl = @myvar--ohne Output bleibt der Parameter input
+select @myvar
+
+create or alter proc gpdemo5 @land as varchar(50)
+as
+select city, count(*) as Anz 
+into #t1
+from customers where country = @land
+group by city
+
+exec gpdemo5 'USA'
+
+select * from #t1
+
+create or alter proc gpdemo5 @land as varchar(50)
+as
+DROP Table ##t_gpdemo5
+select city, count(*) as Anz 
+
+
+into ##t1
+from customers where country = @land
+group by city
+
+exec gpdemo5 'USA'
+
+select * from ##t1
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 -- Ziel: Eine parameterlose Beispielprozedur anlegen.
 -- Wirkung: Die gespeicherte SELECT-Anweisung liefert die Serverzeit beim Aufruf.

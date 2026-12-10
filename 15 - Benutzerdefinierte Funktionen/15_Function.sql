@@ -162,3 +162,48 @@ FROM Orders;
 -- Wirkung: SET STATISTICS schaltet IO- und Zeitmeldungen wieder aus.
 -- Achtung: Die Einstellung gilt für nachfolgende Abfragen in derselben Sitzung.
 SET STATISTICS IO, TIME OFF;
+--F()
+
+select * from orders
+
+--
+select f(Spalte), f(wert) from f(wert) 
+where
+	f(spalte) > f(wert)
+
+
+create or alter function fn_demo(@par1 int, @par2 int) returns int
+as
+	BEGIN
+		return (select @par1 * @par2 )
+	END
+
+
+--Funktion soll für eine best Bestellnr 
+--die Rechnungsumme ausrechnen
+select dbo.fn_Rsumme(10248) --> 440
+
+
+create or alter function fn_Rsumme(@Bestid int) returns money
+as
+Begin
+	return(
+		select sum(unitprice*quantity) as Rsumme from [Order Details]
+		where orderid = @Bestid
+	      )
+end
+
+select dbo.fn_rsumme(10248)
+
+set statistics io, time on
+select dbo.fn_rsumme(orderid) as RSumme, * from orders
+
+select orderid, freight from orders
+select * from [Order Details]
+
+
+'A%A'
+
+alter table orders add RngSumme as dbo.fn_rsumme(orderid)
+
+select * from orders

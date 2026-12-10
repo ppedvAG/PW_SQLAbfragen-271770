@@ -245,3 +245,83 @@ SELECT CustomerID,
        END AS Typ
 FROM Orders
 WHERE Freight < 100;
+
+
+declare @var as int = 1
+      , @var2 as int = (select ...)
+
+GO
+--tschüss Variable
+
+IF  (select..) AND / OR (SELECT ...)
+    BEGIN
+
+    END
+ELSE
+    BEGIN
+
+    END
+
+WHILE 
+    BEGIN
+            BREAK --Schleife endet
+            CONTINUE --springt zum Schleifeneinstige
+            PRINT 'Meldungsfernster'
+            Select 'Ergebnisfenster'
+    END
+
+
+
+--CASE WHEN...achtung Reihenfolge
+
+select 
+    orderid, 
+    freight,
+    CASE 
+         WHEN freight > 100 then 'luxus'
+        WHEN freight > 50 then 'teuer'
+       
+        ELSE        
+            'passt'
+     END as Klasse
+ from orders
+
+
+select * from orders
+
+
+--Customers . Gib die Firma aus und das Land, und eine Beurteilung
+ 'EU' oder 'Not EU'
+
+
+
+select companyname, country,
+    case 
+        when country in ('Austria', 'italy', 'germany', 'france') then 'EU'
+        else 'Not EU'
+    end
+from customers
+where  'EU' =       
+   case 
+        when country in ('Austria', 'italy', 'germany', 'france') then 'EU'
+   end
+
+WITH CTEXY as (
+select companyname, country,
+    case 
+        when country in ('Austria', 'italy', 'germany', 'france') then 'EU'
+        else 'Not EU'
+    end as klasse
+from customers)
+select * from ctexy where klasse = 'EU'
+
+
+
+--IIF die Kurzform von CASE mit 1 WHEN und ELSE
+select companyname, country,
+    IIF (country in ('Austria', 'italy', 'germany', 'france'),'EU','Not EU') as Klasse    
+from customers
+
+
+
+
